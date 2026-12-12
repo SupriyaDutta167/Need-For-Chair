@@ -64,6 +64,10 @@ static func get_material(key: String) -> StandardMaterial3D:
 			var tex := _make_speckle_texture(128, Color(0.74, 0.76, 0.78), 0.015)
 			mat.albedo_texture = tex
 			mat.roughness = 0.65
+		"drywall_office":
+			var tex := _make_speckle_texture(128, Color(0.66, 0.69, 0.74), 0.015)
+			mat.albedo_texture = tex
+			mat.roughness = 0.72
 		"glass_partition":
 			mat.albedo_color = Color(0.55, 0.78, 0.92, 0.26)
 			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -134,6 +138,33 @@ static func get_material(key: String) -> StandardMaterial3D:
 			mat.albedo_texture = tex
 			mat.roughness = 0.90
 			mat.uv1_scale = Vector3(2.5, 2.5, 1.0)
+		"acoustic_ceiling":
+			var tex := _make_tile_texture(256, Color(0.84, 0.86, 0.88), Color(0.70, 0.73, 0.77), 8, false)
+			mat.albedo_texture = tex
+			mat.roughness = 0.88
+			mat.uv1_scale = Vector3(12.0, 12.0, 1.0)
+		"ceiling_troffer":
+			mat.albedo_color = Color(0.95, 0.97, 1.0)
+			mat.emission_enabled = true
+			mat.emission = Color(0.92, 0.95, 1.0)
+			mat.emission_energy_multiplier = 1.8
+			mat.roughness = 0.20
+		"drywall_office":
+			var tex := _make_speckle_texture(128, Color(0.68, 0.71, 0.76), 0.015)
+			mat.albedo_texture = tex
+			mat.roughness = 0.72
+		"whiteboard":
+			mat.albedo_color = Color(0.94, 0.96, 0.98)
+			mat.roughness = 0.16
+			mat.metallic = 0.04
+		"cardboard_box":
+			var tex := _make_speckle_texture(128, Color(0.58, 0.44, 0.28), 0.025)
+			mat.albedo_texture = tex
+			mat.roughness = 0.85
+		"sofa_fabric":
+			var tex := _make_speckle_texture(128, Color(0.14, 0.22, 0.36), 0.02)
+			mat.albedo_texture = tex
+			mat.roughness = 0.90
 		_:
 			mat.albedo_color = Color(0.5, 0.5, 0.55)
 			mat.roughness = 0.6

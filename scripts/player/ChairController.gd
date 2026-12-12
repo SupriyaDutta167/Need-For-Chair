@@ -154,7 +154,7 @@ func setup_racer(spec: SessionManager.ParticipantSpec) -> void:
 	boost_power = float(stats["boost_power"])
 	boost_energy = boost_capacity
 
-	visual.configure(spec.chair_id, spec.paint_id, spec.wheel_id, spec.shirt_color, spec.tie_color, spec.is_local_player)
+	visual.configure(spec.chair_id, spec.paint_id, spec.wheel_id, spec.shirt_color, spec.tie_color, spec.is_local_player, spec.appearance_id)
 
 	if not spec.is_local_player and get_node_or_null("NameTag") == null:
 		var tag := Label3D.new()

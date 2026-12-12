@@ -12,6 +12,7 @@ var wheel_color: Color = Color(0.14, 0.14, 0.16)
 var wheel_rim_color: Color = Color(0.45, 0.48, 0.52)
 var shirt_color: Color = Color(0.92, 0.94, 0.97)
 var tie_color: Color = Color(0.95, 0.45, 0.10)
+var appearance_id: String = "alex_mercer"
 
 var _base_group: Node3D
 var _suspension_group: Node3D
@@ -22,6 +23,8 @@ var _left_arm: Node3D
 var _right_arm: Node3D
 var _left_leg: Node3D
 var _right_leg: Node3D
+var _left_knee: Node3D
+var _right_knee: Node3D
 
 var _caster_forks: Array[Node3D] = []
 var _caster_wheels: Array[Node3D] = []
@@ -30,6 +33,7 @@ var _boost_light: OmniLight3D
 var enable_boost_light: bool = true
 
 var _wheel_spin_angle: float = 0.0
+var _stride_phase: float = 0.0
 var _anim_time: float = 0.0
 var _flinch_timer: float = 0.0
 var _victory_mode: bool = false
@@ -42,7 +46,8 @@ func configure(
 	p_wheel_id: String,
 	p_shirt: Color = Color(0.92, 0.94, 0.97),
 	p_tie: Color = Color(0.95, 0.45, 0.10),
-	p_enable_boost_light: bool = true
+	p_enable_boost_light: bool = true,
+	p_appearance_id: String = "alex_mercer"
 ) -> void:
 	chair_id = p_chair_id
 	var chair_info := ChairCatalog.get_chair(chair_id)
@@ -54,6 +59,7 @@ func configure(
 	shirt_color = p_shirt
 	tie_color = p_tie
 	enable_boost_light = p_enable_boost_light
+	appearance_id = p_appearance_id
 	rebuild()
 
 
@@ -64,6 +70,8 @@ func rebuild() -> void:
 	_caster_wheels.clear()
 	_boost_flames.clear()
 	_boost_light = null
+	_left_knee = null
+	_right_knee = null
 
 	var info := ChairCatalog.get_chair(chair_id)
 	var seat_w := float(info.get("seat_width", 0.50))
@@ -246,106 +254,23 @@ func rebuild() -> void:
 
 
 func _build_employee_driver(cushion_h: float, seat_w: float, tier: int) -> void:
-	var mat_shirt := ProceduralMaterials.make_colored_material(shirt_color, 0.72, 0.02)
-	var mat_tie := ProceduralMaterials.make_colored_material(tie_color, 0.45, 0.08)
-	var mat_pants := ProceduralMaterials.make_colored_material(Color(0.11, 0.13, 0.17), 0.75, 0.04)
-	var mat_skin := ProceduralMaterials.make_colored_material(Color(0.84, 0.66, 0.54), 0.62, 0.02)
-	var mat_hair := ProceduralMaterials.make_colored_material(Color(0.14, 0.10, 0.08), 0.58, 0.05)
-	var mat_shoe := ProceduralMaterials.make_colored_material(Color(0.07, 0.07, 0.08), 0.28, 0.25)
-	var mat_shades := ProceduralMaterials.make_colored_material(Color(0.05, 0.06, 0.09), 0.10, 0.85)
-
-	var char_root := Node3D.new()
-	char_root.name = "EmployeeDriver"
-	char_root.position = Vector3(0.0, cushion_h + 0.03, 0.02)
-	_seat_swivel.add_child(char_root)
-
-	# Pelvis seated on cushion
-	var pelvis := _make_box(Vector3(0.26, 0.11, 0.22), mat_pants, Vector3(0.0, 0.055, 0.02))
-	char_root.add_child(pelvis)
-
-	# Legs (Left & Right)
-	for idx in 2:
-		var s := -1.0 if idx == 0 else 1.0
-		var leg_pivot := Node3D.new()
-		leg_pivot.position = Vector3(s * 0.10, 0.06, -0.06)
-		char_root.add_child(leg_pivot)
-		if idx == 0:
-			_left_leg = leg_pivot
-		else:
-			_right_leg = leg_pivot
-
-		var thigh := _make_cyl(0.058, 0.34, mat_pants, Vector3(0.0, -0.02, -0.15))
-		thigh.rotation.x = PI * 0.46
-		leg_pivot.add_child(thigh)
-
-		var shin := _make_cyl(0.048, 0.34, mat_pants, Vector3(s * 0.015, -0.20, -0.31))
-		shin.rotation.x = 0.18
-		leg_pivot.add_child(shin)
-
-		var shoe := _make_box(Vector3(0.09, 0.06, 0.18), mat_shoe, Vector3(s * 0.015, -0.36, -0.37))
-		leg_pivot.add_child(shoe)
-
-	# Torso Pivot
-	_torso_pivot = Node3D.new()
-	_torso_pivot.position = Vector3(0.0, 0.11, 0.04)
-	char_root.add_child(_torso_pivot)
-
-	var torso := _make_box(Vector3(0.30, 0.40, 0.19), mat_shirt, Vector3(0.0, 0.21, 0.0))
-	_torso_pivot.add_child(torso)
-
-	# Suit jacket sides for Manager & CEO
-	if tier >= 3:
-		var jacket_mat := ProceduralMaterials.make_colored_material(Color(0.09, 0.10, 0.13), 0.55, 0.08)
-		for s in [-1.0, 1.0]:
-			var lapel := _make_box(Vector3(0.11, 0.41, 0.205), jacket_mat, Vector3(s * 0.105, 0.21, 0.0))
-			_torso_pivot.add_child(lapel)
-
-	# Tie
-	var tie := _make_box(Vector3(0.048, 0.27, 0.025), mat_tie, Vector3(0.0, 0.22, -0.10))
-	_torso_pivot.add_child(tie)
-
-	# Head Pivot
-	_head_pivot = Node3D.new()
-	_head_pivot.position = Vector3(0.0, 0.44, -0.01)
-	_torso_pivot.add_child(_head_pivot)
-
-	var neck := _make_cyl(0.045, 0.08, mat_skin, Vector3(0.0, 0.03, 0.0))
-	_head_pivot.add_child(neck)
-
-	var head := _make_sphere(0.115, mat_skin, Vector3(0.0, 0.14, -0.01))
-	head.scale = Vector3(0.92, 1.08, 0.98)
-	_head_pivot.add_child(head)
-
-	var hair := _make_box(Vector3(0.21, 0.09, 0.22), mat_hair, Vector3(0.0, 0.22, 0.01))
-	_head_pivot.add_child(hair)
-
-	# Sleek racing/office shades for speed vibe
-	var shades := _make_box(Vector3(0.18, 0.042, 0.05), mat_shades, Vector3(0.0, 0.15, -0.11))
-	_head_pivot.add_child(shades)
-
-	# Arms gripping the armrests / ready to steer
-	var arm_x := seat_w * 0.5 + 0.02
-	for idx in 2:
-		var s := -1.0 if idx == 0 else 1.0
-		var arm_pivot := Node3D.new()
-		arm_pivot.position = Vector3(s * 0.18, 0.37, 0.0)
-		_torso_pivot.add_child(arm_pivot)
-		if idx == 0:
-			_left_arm = arm_pivot
-		else:
-			_right_arm = arm_pivot
-
-		var upper_arm := _make_cyl(0.042, 0.23, mat_shirt, Vector3(s * 0.04, -0.11, -0.03))
-		upper_arm.rotation.z = s * 0.22
-		upper_arm.rotation.x = 0.24
-		arm_pivot.add_child(upper_arm)
-
-		var forearm := _make_cyl(0.035, 0.22, mat_shirt, Vector3(s * (arm_x - 0.18), -0.22, -0.14))
-		forearm.rotation.x = 1.28
-		arm_pivot.add_child(forearm)
-
-		var hand := _make_sphere(0.038, mat_skin, Vector3(s * (arm_x - 0.18), -0.23, -0.25))
-		arm_pivot.add_child(hand)
+	var appearance := RealisticCharacterBuilder.get_appearance(appearance_id, tier)
+	var rigs := RealisticCharacterBuilder.build_driver(
+		_seat_swivel,
+		cushion_h,
+		seat_w,
+		shirt_color,
+		tie_color,
+		appearance
+	)
+	_torso_pivot = rigs["torso_pivot"]
+	_head_pivot = rigs["head_pivot"]
+	_left_arm = rigs["left_arm"]
+	_right_arm = rigs["right_arm"]
+	_left_leg = rigs["left_leg"]
+	_right_leg = rigs["right_leg"]
+	_left_knee = rigs["left_knee"]
+	_right_knee = rigs["right_knee"]
 
 
 func trigger_collision_flinch() -> void:
@@ -407,14 +332,17 @@ func update_visuals(
 	var breath := sin(_anim_time * 3.2) * 0.018
 
 	if _victory_mode:
+		_torso_pivot.position.y = lerpf(_torso_pivot.position.y, 0.11, minf(1.0, delta * 10.0))
 		_torso_pivot.rotation.x = lerpf(_torso_pivot.rotation.x, -0.05, delta * 8.0)
 		_torso_pivot.rotation.z = sin(_anim_time * 5.0) * 0.10
 		_left_arm.rotation.x = lerpf(_left_arm.rotation.x, 2.2 + sin(_anim_time * 8.0) * 0.35, delta * 10.0)
 		_right_arm.rotation.x = lerpf(_right_arm.rotation.x, 2.2 - sin(_anim_time * 8.0) * 0.35, delta * 10.0)
 		_head_pivot.rotation.x = sin(_anim_time * 6.0) * 0.12
+		_apply_leg_pose(_left_leg, _left_knee, 0.05, -0.08, -0.12, minf(1.0, delta * 10.0))
+		_apply_leg_pose(_right_leg, _right_knee, 0.05, 0.08, -0.12, minf(1.0, delta * 10.0))
 	else:
 		var target_torso_pitch := (-0.22 if is_boosting else -0.12 * speed_ratio) + breath + flinch_pitch
-		if forward_speed < -0.5:
+		if forward_speed < -0.35:
 			target_torso_pitch = 0.16 # Lean back on braking/reverse
 		var target_torso_roll := lean_roll * 1.45
 		_torso_pivot.rotation.x = lerpf(_torso_pivot.rotation.x, target_torso_pitch, minf(1.0, delta * 10.0))
@@ -422,12 +350,45 @@ func update_visuals(
 		_head_pivot.rotation.y = lerpf(_head_pivot.rotation.y, steer_input * 0.26, minf(1.0, delta * 9.0))
 		_head_pivot.rotation.x = lerpf(_head_pivot.rotation.x, -target_torso_pitch * 0.55, minf(1.0, delta * 9.0))
 
-		var jump_arm := 1.15 if not is_grounded else 0.0
-		_left_arm.rotation.x = lerpf(_left_arm.rotation.x, jump_arm + steer_input * 0.15, minf(1.0, delta * 10.0))
-		_right_arm.rotation.x = lerpf(_right_arm.rotation.x, jump_arm - steer_input * 0.15, minf(1.0, delta * 10.0))
-		var leg_kick := 0.22 if not is_grounded else 0.0
-		_left_leg.rotation.x = lerpf(_left_leg.rotation.x, leg_kick, minf(1.0, delta * 10.0))
-		_right_leg.rotation.x = lerpf(_right_leg.rotation.x, -leg_kick * 0.6, minf(1.0, delta * 10.0))
+		var left_hip_y := -0.08
+		var right_hip_y := 0.08
+		if is_drifting and is_grounded:
+			if steer_input > 0.0:
+				left_hip_y += steer_input * 0.28
+			elif steer_input < 0.0:
+				right_hip_y += steer_input * 0.28
+
+		var arm_blend := minf(1.0, delta * 12.0)
+		var leg_settle_blend := minf(1.0, delta * 12.0)
+
+		if is_grounded and forward_speed > 0.35:
+			_stride_phase += clampf(forward_speed, 2.0, 34.0) * delta * 0.92
+			var pump_scale := minf(1.0, speed_ratio)
+			_torso_pivot.position.y = 0.11 + absf(sin(_stride_phase)) * 0.025
+			_left_arm.rotation.x = lerpf(_left_arm.rotation.x, steer_input * 0.15 - sin(_stride_phase) * 0.26 * pump_scale, arm_blend)
+			_right_arm.rotation.x = lerpf(_right_arm.rotation.x, -steer_input * 0.15 + sin(_stride_phase) * 0.26 * pump_scale, arm_blend)
+
+			_apply_stride_leg(_left_leg, _left_knee, _stride_phase, left_hip_y, minf(1.0, delta * 14.0))
+			_apply_stride_leg(_right_leg, _right_knee, _stride_phase + PI, right_hip_y, minf(1.0, delta * 14.0))
+		elif is_grounded and forward_speed < -0.35:
+			_torso_pivot.position.y = lerpf(_torso_pivot.position.y, 0.11, leg_settle_blend)
+			_left_arm.rotation.x = lerpf(_left_arm.rotation.x, steer_input * 0.15, arm_blend)
+			_right_arm.rotation.x = lerpf(_right_arm.rotation.x, -steer_input * 0.15, arm_blend)
+			_apply_leg_pose(_left_leg, _left_knee, 0.28, left_hip_y, 0.25, leg_settle_blend)
+			_apply_leg_pose(_right_leg, _right_knee, 0.28, right_hip_y, 0.25, leg_settle_blend)
+		elif not is_grounded:
+			_stride_phase += delta * 15.0
+			_torso_pivot.position.y = lerpf(_torso_pivot.position.y, 0.11, leg_settle_blend)
+			_left_arm.rotation.x = lerpf(_left_arm.rotation.x, 1.15 + steer_input * 0.15, minf(1.0, delta * 10.0))
+			_right_arm.rotation.x = lerpf(_right_arm.rotation.x, 1.15 - steer_input * 0.15, minf(1.0, delta * 10.0))
+			_apply_stride_leg(_left_leg, _left_knee, _stride_phase, -0.08, leg_settle_blend)
+			_apply_stride_leg(_right_leg, _right_knee, _stride_phase + PI, 0.08, leg_settle_blend)
+		else:
+			_torso_pivot.position.y = lerpf(_torso_pivot.position.y, 0.11, leg_settle_blend)
+			_left_arm.rotation.x = lerpf(_left_arm.rotation.x, steer_input * 0.15, arm_blend)
+			_right_arm.rotation.x = lerpf(_right_arm.rotation.x, -steer_input * 0.15, arm_blend)
+			_apply_leg_pose(_left_leg, _left_knee, 0.05, left_hip_y, -0.12, leg_settle_blend)
+			_apply_leg_pose(_right_leg, _right_knee, 0.05, right_hip_y, -0.12, leg_settle_blend)
 
 	# 5. Boost flames
 	for flame in _boost_flames:
@@ -437,6 +398,33 @@ func update_visuals(
 			flame.scale = Vector3(1.0, flicker, 1.0)
 	if _boost_light != null:
 		_boost_light.light_energy = lerpf(_boost_light.light_energy, 2.2 if is_boosting else 0.0, minf(1.0, delta * 14.0))
+
+
+func _apply_stride_leg(
+	hip: Node3D,
+	knee: Node3D,
+	phase: float,
+	hip_y: float,
+	blend_y: float
+) -> void:
+	var swing := sin(phase)
+	var lift := maxf(0.0, cos(phase))
+	hip.rotation.x = swing * 0.52 + lift * 0.38
+	hip.rotation.y = lerpf(hip.rotation.y, hip_y, blend_y)
+	knee.rotation.x = -0.18 - lift * 0.85
+
+
+func _apply_leg_pose(
+	hip: Node3D,
+	knee: Node3D,
+	hip_x: float,
+	hip_y: float,
+	knee_x: float,
+	blend: float
+) -> void:
+	hip.rotation.x = lerpf(hip.rotation.x, hip_x, blend)
+	hip.rotation.y = lerpf(hip.rotation.y, hip_y, blend)
+	knee.rotation.x = lerpf(knee.rotation.x, knee_x, blend)
 
 
 func _make_box(size: Vector3, mat: Material, pos: Vector3) -> MeshInstance3D:
