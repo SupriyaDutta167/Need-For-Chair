@@ -39,10 +39,10 @@ func _build_3d_stage() -> void:
 	var env := Environment.new()
 	var sky := Sky.new()
 	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color(0.04, 0.05, 0.09)
-	sky_mat.sky_horizon_color = Color(0.13, 0.18, 0.30)
-	sky_mat.ground_bottom_color = Color(0.02, 0.03, 0.06)
-	sky_mat.ground_horizon_color = Color(0.07, 0.09, 0.15)
+	sky_mat.sky_top_color = Color(0.08, 0.14, 0.28)
+	sky_mat.sky_horizon_color = Color(0.22, 0.30, 0.46)
+	sky_mat.ground_bottom_color = Color(0.04, 0.06, 0.12)
+	sky_mat.ground_horizon_color = Color(0.14, 0.20, 0.32)
 	sky.sky_material = sky_mat
 	env.sky = sky
 	env.background_mode = Environment.BG_SKY
@@ -50,6 +50,8 @@ func _build_3d_stage() -> void:
 	env.ambient_light_energy = 0.78
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.glow_enabled = true
+	env.glow_intensity = 0.55
 	we.environment = env
 	vp.add_child(we)
 
@@ -60,6 +62,13 @@ func _build_3d_stage() -> void:
 	vp.add_child(sun)
 
 	GraphicsManager.apply_to_subviewport(vp, we, sun)
+
+	var rim_light := OmniLight3D.new()
+	rim_light.position = Vector3(-2.1, 2.0, -2.5)
+	rim_light.light_color = Color(0.18, 0.78, 1.0)
+	rim_light.light_energy = 2.8
+	rim_light.omni_range = 10.0
+	vp.add_child(rim_light)
 
 	var cam := Camera3D.new()
 	cam.position = Vector3(1.15, 1.35, 2.75)
@@ -75,6 +84,18 @@ func _build_3d_stage() -> void:
 	ped.material_override = ProceduralMaterials.get_material("dark_metal")
 	ped.position = Vector3(0.0, -0.07, 0.0)
 	vp.add_child(ped)
+
+	var ring := MeshInstance3D.new()
+	var rcyl := CylinderMesh.new()
+	rcyl.top_radius = 1.21
+	rcyl.bottom_radius = 1.27
+	rcyl.height = 0.04
+	ring.mesh = rcyl
+	ring.material_override = ProceduralMaterials.get_material("neon_cyan")
+	ring.position = Vector3(0.0, -0.095, 0.0)
+	vp.add_child(ring)
+
+	OfficeShowcaseBackdrop.build(vp, "left")
 
 	_turntable = Node3D.new()
 	vp.add_child(_turntable)

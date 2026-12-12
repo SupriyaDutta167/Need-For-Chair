@@ -179,6 +179,7 @@ func _generate_all_streams() -> void:
 	_streams["countdown_go"] = _gen_tone(880.0, 0.42, 0.70, true)
 	_streams["powerup"] = _gen_powerup()
 	_streams["jump"] = _gen_sweep(180.0, 420.0, 0.18, 0.5)
+	_streams["door_swing"] = _gen_door_swing()
 	_streams["ui_click"] = _gen_tone(660.0, 0.07, 0.35, true)
 	_streams["finish_fanfare"] = _gen_fanfare()
 	_streams["race_music"] = _gen_race_music()
@@ -277,6 +278,33 @@ func _gen_collision() -> AudioStreamWAV:
 		var thud := sin(TAU * lerpf(150.0, 42.0, clampf(t * 4.0, 0.0, 1.0)) * t)
 		var crunch := (randf() * 2.0 - 1.0) * exp(-t * 22.0) * 0.65
 		buf[i] = (thud * 0.75 + crunch) * env
+	return _make_wav(buf, false)
+
+
+func _gen_door_swing() -> AudioStreamWAV:
+	var dur := 0.26
+	var count := int(SAMPLE_RATE * dur)
+	var buf := PackedFloat32Array()
+	buf.resize(count)
+	var lp := 0.0
+	var hp_prev := 0.0
+	for i in count:
+		var t := float(i) / float(SAMPLE_RATE)
+		var u := float(i) / float(count)
+		# Crisp mechanical latch click in the opening ~35ms
+		var click_env := exp(-t * 135.0)
+		var latch := (sin(TAU * 1680.0 * t) * 0.52 + sin(TAU * 2920.0 * t) * 0.28 + sin(TAU * 260.0 * t) * 0.38) * click_env
+		var snap_noise := (randf() * 2.0 - 1.0) * exp(-t * 180.0) * 0.45
+		# Pressurized air whoosh across the swing
+		var raw_noise := randf() * 2.0 - 1.0
+		var hp := raw_noise - hp_prev * 0.65
+		hp_prev = raw_noise
+		var cutoff := lerpf(0.32, 0.08, u)
+		lp = lerpf(lp, hp, cutoff)
+		var whoosh_env := sin(PI * pow(u, 0.75)) * exp(-u * 1.1)
+		var air_sweep := sin(TAU * lerpf(460.0, 170.0, u) * t) * 0.12 * whoosh_env
+		var sample := (latch + snap_noise) * 0.65 + (lp * 0.95 + air_sweep) * whoosh_env * 0.75
+		buf[i] = clampf(sample, -0.95, 0.95)
 	return _make_wav(buf, false)
 
 

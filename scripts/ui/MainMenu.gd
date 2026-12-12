@@ -41,10 +41,10 @@ func _build_3d_showcase() -> void:
 	var env := Environment.new()
 	var sky := Sky.new()
 	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color(0.03, 0.04, 0.08)
-	sky_mat.sky_horizon_color = Color(0.12, 0.17, 0.28)
-	sky_mat.ground_bottom_color = Color(0.02, 0.03, 0.06)
-	sky_mat.ground_horizon_color = Color(0.06, 0.08, 0.14)
+	sky_mat.sky_top_color = Color(0.08, 0.14, 0.28)
+	sky_mat.sky_horizon_color = Color(0.22, 0.30, 0.46)
+	sky_mat.ground_bottom_color = Color(0.04, 0.06, 0.12)
+	sky_mat.ground_horizon_color = Color(0.14, 0.20, 0.32)
 	sky.sky_material = sky_mat
 	env.sky = sky
 	env.background_mode = Environment.BG_SKY
@@ -101,8 +101,10 @@ func _build_3d_showcase() -> void:
 	rcyl.height = 0.04
 	ring.mesh = rcyl
 	ring.material_override = ProceduralMaterials.get_material("neon_amber")
-	ring.position = Vector3(0.0, -0.14, 0.0)
+	ring.position = Vector3(0.0, -0.095, 0.0)
 	vp.add_child(ring)
+
+	OfficeShowcaseBackdrop.build(vp, "right")
 
 	_turntable = Node3D.new()
 	vp.add_child(_turntable)

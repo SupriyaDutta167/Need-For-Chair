@@ -24,6 +24,7 @@ class ParticipantSpec extends RefCounted:
 	var upgrades: Dictionary = {"engine": 0, "handling": 0, "boost": 0}
 	var shirt_color: Color = Color(0.9, 0.9, 0.92)
 	var tie_color: Color = Color(0.8, 0.15, 0.15)
+	var appearance_id: String = "alex_mercer"
 	var ai_style: String = "balanced" # aggressive, smooth, technical
 	var grid_slot: int = 0
 
@@ -48,6 +49,7 @@ func build_local_participants(race_mode: String, track_id: String, difficulty: S
 	p.upgrades = player_cfg.get("upgrades", {"engine": 0, "handling": 0, "boost": 0}).duplicate()
 	p.shirt_color = Color(0.92, 0.94, 0.97)
 	p.tie_color = Color(0.95, 0.45, 0.10)
+	p.appearance_id = "alex_mercer"
 	p.grid_slot = 3 if (race_mode == "CAREER" or race_mode == "QUICK_RACE") else 0
 	specs.append(p)
 
@@ -66,6 +68,7 @@ func build_local_participants(race_mode: String, track_id: String, difficulty: S
 			"paint": "amber",
 			"shirt": Color(0.18, 0.22, 0.30),
 			"tie": Color(0.95, 0.55, 0.10),
+			"appearance": "ceo_sterling" if track_id == "executive_floor" else "derek_vance",
 			"style": "aggressive",
 			"slot": 0,
 		},
@@ -76,6 +79,7 @@ func build_local_participants(race_mode: String, track_id: String, difficulty: S
 			"paint": "cobalt",
 			"shirt": Color(0.82, 0.88, 0.96),
 			"tie": Color(0.12, 0.68, 0.86),
+			"appearance": "maya_chen",
 			"style": "smooth",
 			"slot": 1,
 		},
@@ -86,6 +90,7 @@ func build_local_participants(race_mode: String, track_id: String, difficulty: S
 			"paint": "emerald",
 			"shirt": Color(0.88, 0.90, 0.85),
 			"tie": Color(0.12, 0.56, 0.32),
+			"appearance": "liam_brooks",
 			"style": "technical",
 			"slot": 2,
 		},
@@ -109,6 +114,7 @@ func build_local_participants(race_mode: String, track_id: String, difficulty: S
 		ai.upgrades = {"engine": diff_lvl, "handling": diff_lvl, "boost": diff_lvl}
 		ai.shirt_color = entry["shirt"]
 		ai.tie_color = entry["tie"]
+		ai.appearance_id = str(entry.get("appearance", "alex_mercer"))
 		ai.ai_style = str(entry["style"])
 		ai.grid_slot = int(entry["slot"])
 		specs.append(ai)
