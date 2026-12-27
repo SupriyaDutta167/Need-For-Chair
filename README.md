@@ -44,3 +44,16 @@ adb shell monkey -p com.needforchairs.game -c android.intent.category.LAUNCHER 1
 ```bash
 Godot_v4.8-stable_win64_console.exe --headless --path D:\Applications --export-debug "Android" build/need_for_chairs_debug.apk
 ```
+
+---
+
+## Contributing
+
+Open-source contributions are welcome! Please review [CONTRIBUTING.md](CONTRIBUTING.md) before getting started.
+
+- **Report a Bug:** Open an issue using the [Bug Report Template](.github/ISSUE_TEMPLATE/bug_report.yml) with reproduction steps, Godot version, platform, and logs.
+- **Suggest a Feature:** Submit proposals using the [Feature Request Template](.github/ISSUE_TEMPLATE/feature_request.yml).
+- **Claim an Issue:** Check existing open issues first, comment on the issue you want to tackle, and wait to be assigned by a maintainer before starting work to prevent duplicate effort.
+- **Submit a Pull Request:** Branch from `main` (`feat/<short-name>` or `fix/<short-name>`), run the headless test suite and desktop verification checks described in [CONTRIBUTING.md](CONTRIBUTING.md), and fill out the [Pull Request Template](.github/PULL_REQUEST_TEMPLATE.md) when opening your PR.
+
+> **License Note:** A repository `LICENSE` file is currently pending maintainer selection.

@@ -1,0 +1,147 @@
+name: Bug Report
+description: Report a crash, physics/input bug, UI issue, or track defect in Need For Chairs
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue in **Need For Chairs**! Please fill out the details below so maintainers can reproduce and fix it quickly.
+
+  - type: input
+    id: godot-version
+    attributes:
+      label: Godot Version
+      description: Version of Godot used to run or export the project (project targets Godot 4.8 Mobile renderer).
+      placeholder: "e.g., Godot 4.8-stable (win64 / Android)"
+      value: "Godot 4.8-stable"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform / Device
+      description: Where did the bug occur?
+      options:
+        - Android phone
+        - Android emulator
+        - Windows
+        - Linux
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: device-details
+    attributes:
+      label: Device / OS / GPU Details
+      description: Include phone model & Android API level, emulator spec, or desktop OS/GPU if relevant.
+      placeholder: "e.g., Pixel 7 (Android 14 / API 34) or Windows 11 / RTX 3060"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: graphics-preset
+    attributes:
+      label: Graphics Preset
+      description: Active preset in GraphicsManager (`Ultra`, `High`, `Medium`, or `Low`).
+      default: 1
+      options:
+        - Ultra
+        - High
+        - Medium
+        - Low
+        - Unknown / Not applicable
+    validations:
+      required: true
+
+  - type: dropdown
+    id: gyro-setting
+    attributes:
+      label: Gyroscope Steering Setting
+      description: Whether Gyroscope tilt steering (`gyro_steering`) was enabled in Settings.
+      default: 0
+      options:
+        - Off (Touch HUD / Keyboard)
+        - On (Gyroscope tilt steering)
+        - Unknown / Not applicable
+    validations:
+      required: true
+
+  - type: dropdown
+    id: track
+    attributes:
+      label: Track / Scene
+      description: Which track or scene were you in when the issue occurred?
+      options:
+        - Corporate Office (corporate_office)
+        - Underground Parking (underground_parking)
+        - Office Rooftop (office_rooftop)
+        - Corporate Cafeteria (corporate_cafeteria)
+        - Executive Floor (executive_floor)
+        - Main Menu (MainMenu.tscn)
+        - Garage (Garage.tscn)
+        - Headless / TestRunner
+    validations:
+      required: true
+
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Game Mode
+      description: Active mode from GameManager (`CAREER`, `QUICK_RACE`, `TIME_TRIAL`, `PRACTICE`).
+      options:
+        - Career
+        - Quick Race
+        - Time Trial
+        - Practice
+        - Menu / Garage / N/A
+    validations:
+      required: true
+
+  - type: textarea
+    id: description-and-repro
+    attributes:
+      label: Bug Description & Steps to Reproduce
+      description: Describe what went wrong and the exact steps to trigger it.
+      placeholder: |
+        1. Launch the game on ...
+        2. Select mode '...' and track '...'
+        3. Perform action (e.g. drift into copy-room ramp, toggle gyro, equip CEO Throne)...
+        4. Observe bug...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected-vs-actual
+    attributes:
+      label: Expected vs. Actual Behavior
+      description: What should have happened, and what actually happened instead?
+      placeholder: |
+        **Expected:** ...
+        **Actual:** ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs-and-screenshots
+    attributes:
+      label: Logs / Screenshots
+      description: Paste Godot console output, `TestRunner.gd` failures, or `adb logcat` excerpts, and drag-and-drop screenshots or screen recordings if available.
+      render: bash
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: pre-submission-checklist
+    attributes:
+      label: Pre-Submission Checklist
+      description: Please confirm the following before submitting.
+      options:
+        - label: I searched existing issues to confirm this bug has not already been reported.
+          required: true
+        - label: I tested on the latest `main` branch (or specified the commit/build I tested).
+          required: true
+        - label: I included accurate Godot version, platform, graphics preset, gyro setting, track/mode, and reproduction steps.
+          required: true

@@ -1,0 +1,64 @@
+name: Feature Request
+description: Propose a new mechanic, track, chair, UI improvement, or enhancement for Need For Chairs
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Have an idea to make **Need For Chairs** even better? Please describe your proposal below. Keep in mind that Phase 1 is strictly **offline-first** while maintaining clean modular boundaries for Phase 2 online multiplayer (`docs/MULTIPLAYER_ARCHITECTURE.md`).
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area / Module
+      description: Which part of the codebase does this feature primarily affect?
+      options:
+        - Controls / Touch / Gyro (PlayerInputSource, InputSource, ChairInputPacket, RaceHUD)
+        - AI Opponents (AIInputSource)
+        - Chair Physics (ChairController, ChairVisual, RealisticCharacterBuilder)
+        - Maps / Environments (TrackCourse, environments/*, BoostPad, PowerUpPickup, DeployedObstacle, OfficeDoor)
+        - UI / Garage / Accessibility (MainMenu, GarageScreen, RaceHUD, OfficeShowcaseBackdrop)
+        - Performance / Audio (GraphicsManager, AudioManager, ProceduralMaterials, RacingCamera)
+        - Save / Testing (SaveManager, ProgressionManager, SessionManager, GameManager, TestRunner)
+        - Other / Cross-cutting
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem-motivation
+    attributes:
+      label: Problem / Motivation
+      description: What gameplay, UX, performance, or technical problem does this solve? Why is it valuable?
+      placeholder: "e.g., On small phone screens, players accidentally tap NITRO while holding GAS..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposed-solution
+    attributes:
+      label: Proposed Solution
+      description: Describe the desired behavior, player experience, or API/module changes.
+      placeholder: "Describe how the feature should work..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: offline-phase2-compatibility
+    attributes:
+      label: Offline-First & Phase 2 Compatibility Notes
+      description: |
+        Explain how this feature works 100% offline in Phase 1 (no network dependency) and whether it stays compatible with Phase 2 online multiplayer boundaries (e.g., `ChairInputPacket`, `InputSource`, `SessionManager`, `RaceManager`, `SaveManager`).
+      placeholder: |
+        - Offline-first (Phase 1): Works locally with no internet/server requirement; persists locally via SaveManager if needed.
+        - Phase 2 compatibility: Flows through `ChairInputPacket` / `InputSource` / `ParticipantSpec` without coupling simulation to local-only singletons.
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional Context / Mockups / Alternatives
+      description: Optional alternatives considered, UI sketches, or references to existing scripts/docs.
+    validations:
+      required: false
